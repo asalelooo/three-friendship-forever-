@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digicam Scrapbook — The Three Of Us ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink-bg: #ffe6f2;
+      --pink-main: #ff66a3;
+      --blue-bg: #e3f4ff;
+      --blue-main: #38a3ff;
+      --purple-bg: #f1e6ff;
+      --purple-main: #9359ff;
+      --ink: #3b2d3f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      /* Background Polkadot Pastel Y2K */
+      background-color: #fff5fa;
+      background-image: 
+        radial-gradient(#ffb3d9 1.6px, transparent 1.6px),
+        radial-gradient(#99d6ff 1.6px, #fff5fa 1.6px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      padding-bottom: 60px;
+    }
+
+    /* Efek Flash Kamera saat klik foto */
+    .camera-flash {
+      position: fixed;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.35s ease-out;
+    }
+    .camera-flash.flash-active {
+      opacity: 0.85;
+      transition: none;
+    }
+
+    /* Teks berjalan ala Y2K ticker */
+    .ticker-wrap {
+      background: var(--ink);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.85rem;
+      padding: 8px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      border-bottom: 3px solid var(--pink-main);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .ticker-move {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 16s linear infinite;
+    }
+
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .container {
+      max-width: 470px;
+      margin: 20px auto;
+      padding: 0 16px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Header Viewfinder Kamera Digital */
+    .cam-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 5px 5px 0px var(--pink-main);
+      margin-bottom: 28px;
+      position: relative;
+      animation: bounceIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cam-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #6b5670;
+    }
+
+    .rec-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #ff3b6b;
+      font-weight: 700;
+    }
+
+    .rec-dot span {
+      width: 9px;
+      height: 9px;
+      background: #ff3b6b;
+      border-radius: 50%;
+      display: inline-block;
+      animation: blinkRec 1.1s infinite;
+    }
+
+    .cam-title-area {
+      text-align: center;
+    }
+
+    .cam-title-area h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.55rem;
+      color: var(--ink);
+      text-shadow: 2px 2px 0px var(--pink-bg);
+    }
+
+    .cam-title-area p {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--purple-main);
+      margin-top: 4px;
+    }
+
+    /* ================= TATA LETAK 3 FOTO UNIK ================= */
+    .gallery-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-bottom: 32px;
+    }
+
+    .photo-item {
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      opacity: 0;
+      animation: slidePop 0.65s forwards;
+    }
+
+    .photo-item:active, .photo-item:hover {
+      transform: scale(1.025) translateY(-3px);
+    }
+
+    /* FOTO 1: BINGKAI FILM STRIP (PINK) */
+    .film-strip-card {
+      background: #ff7eb3;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: 6px 6px 0px var(--ink);
+      animation-delay: 0.15s;
+    }
+
+    .film-holes {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 4px 8px 4px;
+    }
+
+    .film-holes.bottom {
+      padding: 8px 4px 2px 4px;
+    }
+
+    .hole {
+      width: 14px;
+      height: 9px;
+      background: #fff5fa;
+      border: 1.5px solid var(--ink);
+      border-radius: 3px;
+    }
+
+    .film-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      background: #ffe6f2;
+    }
+
+    .film-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .film-stamp {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      background: rgba(59, 45, 63, 0.8);
+      color: #ffd1e6;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+
+    /* FOTO 2: RETRO BROWSER WINDOW (BIRU) */
+    .window-card {
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 6px 6px 0px var(--blue-main);
+      animation-delay: 0.35s;
+    }
+
+    .window-bar {
+      background: #bae3ff;
+      border-bottom: 2.5px solid var(--ink);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .window-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .w-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+    }
+
+    .window-body {
+      padding: 10px;
+      background: #f2faff;
+    }
+
+    .window-img-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+    }
+
+    .window-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* FOTO 3: MEMORY TICKET CARD (UNGU) */
+    .ticket-card {
+      background: #efe3ff;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 6px 6px 0px var(--purple-main);
+      position: relative;
+      animation-delay: 0.55s;
+    }
+
+    .ticket-inner {
+      background: #ffffff;
+      border: 2px dashed var(--purple-main);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .ticket-img-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid var(--ink);
+    }
+
+    .ticket-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ticket-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding: 0 4px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.84rem;
+      color: var(--purple-main);
+    }
+
+    /* ================= KOTAK SURAT & AUDIO PLAYER ================= */
+    .letter-box {
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 6px 6px 0px var(--pink-main);
+      opacity: 0;
+      animation: slidePop 0.7s forwards;
+      animation-delay: 0.75s;
+    }
+
+    .letter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #e5d4f7;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .letter-top h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+
+    /* Pemutar Musik dengan Equalizer Bergerak */
+    .player-pill {
+      background: linear-gradient(90deg, #ffe6f2, #e3f4ff, #f1e6ff);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 18px;
+      padding-right: 4px;
+    }
+
+    .eq-bar {
+      width: 3.5px;
+      height: 6px;
+      background: var(--purple-main);
+      border-radius: 3px;
+      transition: height 0.2s ease;
+    }
+
+    .playing .eq-bar:nth-child(1) { animation: eqAnim 0.5s infinite alternate; }
+    .playing .eq-bar:nth-child(2) { animation: eqAnim 0.4s infinite alternate 0.15s; }
+    .playing .eq-bar:nth-child(3) { animation: eqAnim 0.6s infinite alternate 0.3s; }
+    .playing .eq-bar:nth-child(4) { animation: eqAnim 0.45s infinite alternate 0.1s; }
+
+    @keyframes eqAnim {
+      0% { height: 5px; }
+      100% { height: 18px; }
+    }
+
+    .player-meta {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .player-meta strong {
+      display: block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.88rem;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-meta span {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #6d5975;
+    }
+
+    .btn-play-y2k {
+      background: var(--purple-main);
+      color: white;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 13px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .btn-play-y2k:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .letter-text {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .letter-text p + p {
+      margin-top: 10px;
+    }
+
+    .hidden-msg {
+      display: none;
+    }
+
+    .hidden-msg.open {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .btn-more-y2k {
+      margin-top: 14px;
+      background: var(--pink-main);
+      color: white;
+      border: 2px solid var(--ink);
+      padding: 8px 16px;
+      border-radius: 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .btn-more-y2k:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    /* Hati & Bintang Melayang */
+    .bg-particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .float-item {
+      position: absolute;
+      bottom: -30px;
+      animation: floatSky linear forwards;
+    }
+
+    .tap-pop {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.2rem;
+      z-index: 998;
+      animation: popBurst 0.75s ease-out forwards;
+    }
+
+    /* Modal Zoom Foto */
+    .zoom-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 45, 63, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .zoom-overlay.show {
+      display: flex;
+    }
+
+    .zoom-card {
+      background: white;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 12px;
+      max-width: 95%;
+      width: 490px;
+      text-align: center;
+      box-shadow: 6px 6px 0px var(--blue-main);
+      animation: bounceIn 0.35s ease;
+    }
+
+    .zoom-card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+    }
+
+    .btn-close-zoom {
+      margin-top: 10px;
+      background: var(--purple-main);
+      color: white;
+      border: 2px solid var(--ink);
+      padding: 6px 18px;
+      border-radius: 12px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Animasi Keyframes */
+    @keyframes blinkRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes slidePop {
+      0% { opacity: 0; transform: translateY(25px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatSky {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      20% { opacity: 0.85; }
+      100% { transform: translateY(-105vh) rotate(360deg); opacity: 0; }
+    }
+
+    @keyframes popBurst {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+      100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.3); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="camera-flash" id="camFlash"></div>
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <!-- Ticker Atas -->
+  <div class="ticker-wrap">
+    <div class="ticker-move">
+      📸 DIGICAM ARCHIVE • FOREVER THE THREE OF US ♡ • ELSA • LIDIA • AINI MEMORIES ✨ MORE LAUGHTER & ALWAYS TOGETHER 🎀
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Header Viewfinder Kamera -->
+    <div class="cam-header">
+      <div class="cam-top-bar">
+        <div class="rec-dot"><span></span> REC • 16:9</div>
+        <div>[ ✨ BESTIE CAM ]</div>
+        <div>🔋 100%</div>
+      </div>
+      <div class="cam-title-area">
+        <h1>Forever The Three Of Us ♡</h1>
+        <p>Sentuh layar buat nyalain lagu & klik foto buat zoom! 📸</p>
+      </div>
+    </div>
+
+    <!-- 3 Foto dengan 3 Gaya Bingkai Berbeda -->
+    <div class="gallery-stack">
+
+      <!-- FOTO 1: PINK FILM STRIP -->
+      <div class="photo-item film-strip-card" onclick="snapAndZoom('foto1.jpg', 'memories #01 — Little Moments 💖')">
+        <div class="film-holes">
+          <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+          <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+          <div class="hole"></div><div class="hole"></div>
+        </div>
+        <div class="film-screen">
+          <img src="foto1.jpg" alt="Foto 1" onerror="this.src='https://placehold.co/800x450/ffe6f2/ff66a3?text=Foto+1+(Pink+Film+16:9)'">
+          <div class="film-stamp">01 • PINK ROLL 💖</div>
+        </div>
+        <div class="film-holes bottom">
+          <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+          <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+          <div class="hole"></div><div class="hole"></div>
+        </div>
+      </div>
+
+      <!-- FOTO 2: BLUE RETRO WINDOW -->
+      <div class="photo-item window-card" onclick="snapAndZoom('foto2.jpg', 'Memory_02.jpg — Endless Laughs 🩵')">
+        <div class="window-bar">
+          <span class="window-title">✨ memory_02</span>
+          <div class="window-dots">
+            <div class="w-dot" style="background:#ffe6f2;"></div>
+            <div class="w-dot" style="background:#fff3b0;"></div>
+            <div class="w-dot" style="background:#caffbf;"></div>
+          </div>
+        </div>
+        <div class="window-body">
+          <div class="window-img-wrap">
+            <img src="foto2.jpg" alt="Foto 2" onerror="this.src='https://placehold.co/800x450/e3f4ff/38a3ff?text=Foto+2+(Blue+Window+16:9)'">
+          </div>
+        </div>
+      </div>
+
+      <!-- FOTO 3: PURPLE MEMORY TICKET -->
+      <div class="photo-item ticket-card" onclick="snapAndZoom('foto3.jpg', 'Pass #03 — Forever Three 💜')">
+        <div class="ticket-inner">
+          <div class="ticket-img-wrap">
+            <img src="foto3.jpg" alt="Foto 3" onerror="this.src='https://placehold.co/800x450/f1e6ff/9359ff?text=Foto+3+(Purple+Ticket+16:9)'">
+          </div>
+          <div class="ticket-footer">
+            <span>🎟️ ADMIT THREE • VIP BESTIES</span>
+            <span>03 / 03 💜</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Kotak Surat & Lagu -->
+    <div class="letter-box">
+      <div class="letter-top">
+        <h2>💌 Note For The Three Of Us</h2>
+        <span>✨</span>
+      </div>
+
+      <!-- Audio Player -->
+      <div class="player-pill" id="playerPill">
+        <div class="eq-bars">
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+        </div>
+        <div class="player-meta">
+          <strong>Warm & Calm Memories 🎧</strong>
+          <span id="audioHint">Otomatis jalan saat layar disentuh</span>
+        </div>
+        <button class="btn-play-y2k" id="playBtn" onclick="event.stopPropagation(); toggleAudio();">▶ Play</button>
+      </div>
+      <audio id="calmSong" loop preload="metadata">
+        <!-- Ganti 'lagu.mp3' sesuai nama file lagu di berkas kamu -->
+        <source src="lagu.mp3" type="audio/mpeg">
+      </audio>
+
+      <div class="letter-text">
+        <p>Banyak banget cerita yang udah kita lewati bareng, dari hal-hal kecil yang sederhana sampai momen yang selalu berhasil bikin kita tertawa. I'm so grateful to have this friendship.</p>
+        
+        <div class="hidden-msg" id="hiddenMsg">
+          <p>Semoga perjalanan pertemanan kita masih panjang, semoga nggak ada hal kecil yang bisa memisahkan kita, dan semoga ke depannya kita tetap bertiga, saling memahami, saling menguatkan, dan selalu punya cerita baru untuk dikenang.</p>
+          <p><strong>Forever the three of us, no matter what happens. More memories, more laughter, and always together. ♡</strong></p>
+        </div>
+      </div>
+
+      <button class="btn-more-y2k" id="moreBtn" onclick="event.stopPropagation(); toggleLetter();">Baca Selengkapnya 💖</button>
+    </div>
+  </div>
+
+  <!-- Modal Zoom -->
+  <div class="zoom-overlay" id="zoomModal" onclick="closeModal()">
+    <div class="zoom-card" onclick="event.stopPropagation()">
+      <img id="zoomPhoto" src="" alt="Preview">
+      <p id="zoomText" style="font-family:'Fredoka',sans-serif; font-weight:600; margin-top:10px; color:#3b2d3f;"></p>
+      <button class="btn-close-zoom" onclick="closeModal()">Tutup 📸</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. Partikel melayang (Pink, Biru, Ungu)
+    const bgParticles = document.getElementById('bgParticles');
+    const icons = ['💖', '🩵', '💜', '✨', '⭐', '♡'];
+
+    function spawnFloat() {
+      const el = document.createElement('div');
+      el.className = 'float-item';
+      el.innerText = icons[Math.floor(Math.random() * icons.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.fontSize = (Math.random() * 13 + 13) + 'px';
+      el.style.animationDuration = (Math.random() * 4 + 5) + 's';
+      bgParticles.appendChild(el);
+      setTimeout(() => el.remove(), 9000);
+    }
+    setInterval(spawnFloat, 650);
+
+    // 2. Kontrol Musik & Equalizer
+    const song = document.getElementById('calmSong');
+    const playBtn = document.getElementById('playBtn');
+    const playerPill = document.getElementById('playerPill');
+    const audioHint = document.getElementById('audioHint');
+    let playing = false;
+    let firstTouchPlayed = false;
+
+    function startAudio() {
+      song.play().then(() => {
+        playing = true;
+        playBtn.innerText = '⏸ Pause';
+        playerPill.classList.add('playing');
+        audioHint.innerText = 'Sedang diputar • Suasana hangat 💜';
+      }).catch(() => {
+        audioHint.innerText = 'Tambahkan file lagu.mp3 di berkas ya';
+      });
+    }
+
+    function pauseAudio() {
+      song.pause();
+      playing = false;
+      playBtn.innerText = '▶ Play';
+      playerPill.classList.remove('playing');
+      audioHint.innerText = 'Dijeda • Tap play buat putar lagu';
+    }
+
+    function toggleAudio() {
+      firstTouchPlayed = true;
+      if (!playing) {
+        startAudio();
+      } else {
+        pauseAudio();
+      }
+    }
+
+    // 3. Efek partikel saat layar disentuh + auto-play saat sentuhan pertama
+    document.addEventListener('click', (e) => {
+      if (!firstTouchPlayed && !playing) {
+        firstTouchPlayed = true;
+        startAudio();
+      }
+
+      for (let i = 0; i < 5; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'tap-pop';
+        spark.innerText = icons[Math.floor(Math.random() * icons.length)];
+        spark.style.left = e.clientX + 'px';
+        spark.style.top = e.clientY + 'px';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 50 + 20;
+        spark.style.setProperty('--x', Math.cos(angle) * dist + 'px');
+        spark.style.setProperty('--y', Math.sin(angle) * dist + 'px');
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 750);
+      }
+    });
+
+    // 4. Klik foto -> efek flash kamera + zoom
+    function snapAndZoom(src, label) {
+      const flash = document.getElementById('camFlash');
+      flash.classList.add('flash-active');
+      setTimeout(() => flash.classList.remove('flash-active'), 60);
+
+      const modal = document.getElementById('zoomModal');
+      const img = document.getElementById('zoomPhoto');
+      const txt = document.getElementById('zoomText');
+      img.src = src;
+      img.onerror = function() {
+        this.src = 'https://placehold.co/800x450/f1e6ff/9359ff?text=Preview+Foto+(16:9)';
+      };
+      txt.innerText = label;
+      modal.classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('zoomModal').classList.remove('show');
+    }
+
+    // 5. Buka/Tutup Pesan Lengkap
+    function toggleLetter() {
+      const msg = document.getElementById('hiddenMsg');
+      const btn = document.getElementById('moreBtn');
+      msg.classList.toggle('open');
+      btn.innerText = msg.classList.contains('open') ? 'Sembunyikan 💜' : 'Baca Selengkapnya 💖';
+    }
+  </script>
+</body>
+</html>
